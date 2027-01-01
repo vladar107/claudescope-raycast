@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { countLiveSessions } from "../../src/lib/live";
 import { liveResponse, liveSession, searchHit, sessionMeta } from "./fixtures";
-import { type CommandMode, LaunchType, clearCaches, environment, preferences } from "./raycast-api";
+import { clearCaches, preferences } from "./raycast-api";
 
 const MINUTE = 60_000;
 const THIS_MAC = "11111111-aaaa-4aaa-8aaa-111111111111";
@@ -47,17 +47,15 @@ function log(name: string): string[] {
 const shellRuns = () => log("shell-runs").length;
 
 /** Each run of a command is a new process in Raycast, so it gets a fresh module. */
-async function newRun(
-  commandMode: CommandMode = "view",
-  launchType = LaunchType.UserInitiated,
-): Promise<typeof import("../../src/lib/claudescope")> {
-  Object.assign(environment, { commandMode, launchType });
+async function newRun(): Promise<typeof import("../../src/lib/claudescope")> {
   runs += 1;
   return import(`../../src/lib/claudescope.ts?run=${runs}`);
 }
 
-async function menuBarRun(launchType = LaunchType.Background) {
-  return (await newRun("menu-bar", launchType)).listLiveSessions(undefined, false);
+async function menuBarRun() {
+  const { listLiveSessions, reuseLoginShell } = await newRun();
+  reuseLoginShell();
+  return listLiveSessions(undefined, false);
 }
 
 // Written once: macOS checks each new executable on its first run, which takes longer than a test.
@@ -180,11 +178,9 @@ test("the menu bar reuses the executable and PATH of the login shell for an hour
   t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 0, 1) });
   await (await newRun()).listLiveSessions();
   t.mock.timers.tick(59 * MINUTE);
-  for (const launchType of [LaunchType.Background, LaunchType.UserInitiated]) {
-    await menuBarRun(launchType);
-    assert.equal(shellRuns(), 1, launchType);
-    assert.ok(log("paths").at(-1)?.split(":").includes(join(directory, "login-only")));
-  }
+  await menuBarRun();
+  assert.equal(shellRuns(), 1);
+  assert.ok(log("paths").at(-1)?.split(":").includes(join(directory, "login-only")));
 
   // 61 minutes after the shell ran: reusing the answer did not extend its hour.
   t.mock.timers.tick(2 * MINUTE);
@@ -196,12 +192,11 @@ test("every other command asks the login shell again and stores the new answer",
   t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 0, 1) });
   await menuBarRun();
   t.mock.timers.tick(50 * MINUTE);
-  await (await newRun("view")).listLiveSessions();
-  await (await newRun("no-view", LaunchType.Background)).listLiveSessions();
-  assert.equal(shellRuns(), 3);
+  await (await newRun()).listLiveSessions();
+  assert.equal(shellRuns(), 2);
   t.mock.timers.tick(50 * MINUTE);
   await menuBarRun();
-  assert.equal(shellRuns(), 3);
+  assert.equal(shellRuns(), 2);
 });
 
 test("a stored executable that is gone is not used", async (t) => {
