@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
-import { countLiveSessions } from "../src/lib/live";
+import { countLiveSessions } from "../../src/lib/live";
 import { liveResponse, liveSession, searchHit, sessionMeta } from "./fixtures";
 import { type CommandMode, LaunchType, clearCaches, environment, preferences } from "./raycast-api";
 
@@ -50,10 +50,10 @@ const shellRuns = () => log("shell-runs").length;
 async function newRun(
   commandMode: CommandMode = "view",
   launchType = LaunchType.UserInitiated,
-): Promise<typeof import("../src/lib/claudescope")> {
+): Promise<typeof import("../../src/lib/claudescope")> {
   Object.assign(environment, { commandMode, launchType });
   runs += 1;
-  return import(`../src/lib/claudescope.ts?run=${runs}`);
+  return import(`../../src/lib/claudescope.ts?run=${runs}`);
 }
 
 async function menuBarRun(launchType = LaunchType.Background) {

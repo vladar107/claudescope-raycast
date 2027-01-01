@@ -1,4 +1,4 @@
-import type { LiveFinished, LiveResponse, LiveSession, LiveState } from "../src/lib/claudescope";
+import type { LiveFinished, LiveResponse, LiveSession, LiveState } from "../../src/lib/claudescope";
 
 export function sessionMeta(id: string) {
   return {
