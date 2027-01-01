@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { LiveResponse, LiveState } from "../src/lib/claudescope";
-import { countLiveSessions, countsTitle, countsTooltip, lastCounts } from "../src/lib/live";
+import type { LiveResponse, LiveState } from "../../src/lib/claudescope";
+import { countLiveSessions, countsTitle, countsTooltip, lastCounts } from "../../src/lib/live";
 import { finishedSession, liveResponse, liveSession } from "./fixtures";
 
 const NOW = Date.UTC(2027, 0, 1, 12);

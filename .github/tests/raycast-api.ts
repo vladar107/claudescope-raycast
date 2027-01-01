@@ -1,13 +1,4 @@
 /** Stands in for the parts of @raycast/api that src/lib/claudescope.ts uses. */
-export enum LaunchType {
-  UserInitiated = "userInitiated",
-  Background = "background",
-}
-
-export type CommandMode = "view" | "no-view" | "menu-bar";
-
-export const environment = { launchType: LaunchType.UserInitiated, commandMode: "view" as CommandMode };
-
 export const preferences: { executablePath?: string } = {};
 
 export function getPreferenceValues() {

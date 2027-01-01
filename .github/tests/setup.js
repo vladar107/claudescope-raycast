@@ -1,3 +1,6 @@
+// The tests are here because `npm run publish` leaves .github out, and the Store takes no tests.
+// Run: node --enable-source-maps --import ./.github/tests/setup.js --test ".github/tests/*.test.ts"
+
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";

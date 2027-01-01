@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { syncedMachineLabel } from "../src/lib/machines";
+import { syncedMachineLabel } from "../../src/lib/machines";
 
 const THIS_MAC = "11111111-aaaa-4aaa-8aaa-111111111111";
 const LAPTOP = "22222222-bbbb-4bbb-8bbb-222222222222";
